@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bilkostnadskalkylator</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
+    label { display: block; margin-top: 12px; }
+    input { width: 100%; padding: 8px; font-size: 16px; box-sizing: border-box; }
+    button { margin-top: 16px; padding: 10px 16px; font-size: 16px; cursor: pointer; }
+    #resultat { margin-top: 20px; font-size: 18px; line-height: 1.6; }
+    .info { margin-top: 30px; font-size: 14px; color: #555; }
+  </style>
+</head>
+<body>
+  <p><a href="index.html">← Till sparkalkylatorn</a></p>
+  <h1>Bilkostnadskalkylator</h1>
+
+  <label>Inköpspris (kr)
+    <input id="pris" type="number" value="100000">
+  </label>
+  <label>Hur många år tänker du äga bilen?
+    <input id="ar" type="number" value="5">
+  </label>
+  <label>Värdeminskning per år (%)
+    <input id="vardemin" type="number" value="10">
+  </label>
+  <label>Körsträcka per år (mil)
+    <input id="mil" type="number" value="1500">
+  </label>
+  <label>Bränsleförbrukning (liter per mil)
+    <input id="forbrukning" type="number" step="0.1" value="0.7">
+  </label>
+  <label>Bränslepris (kr per liter)
+    <input id="bransle" type="number" step="0.1" value="17">
+  </label>
+  <label>Försäkring per år (kr)
+    <input id="forsakring" type="number" value="8000">
+  </label>
+  <label>Fordonsskatt per år (kr)
+    <input id="skatt" type="number" value="1500">
+  </label>
+  <label>Service och reparationer per år (kr)
+    <input id="service" type="number" value="5000">
+  </label>
+  <label>Lånebelopp (kr, 0 om inget lån)
+    <input id="lan" type="number" value="0">
+  </label>
+  <label>Låneränta per år (%)
+    <input id="lanranta" type="number" step="0.1" value="6">
+  </label>
+
+  <button onclick="berakna()">Räkna ut</button>
+
+  <div id="resultat"></div>
+
+  <div class="info">
+    Alla värden är exempel som du ska ändra till din egen bil. Kalkylatorn är
+    förenklad: räntan räknas på hela lånebeloppet varje år, och kostnader som
+    däck, parkering och tvätt ingår inte. Bilens verkliga värde när du säljer
+    den kan skilja sig mycket från uträkningen.
+  </div>
+
+  <script>
+    function kr(tal) {
+      return Math.round(tal).toLocaleString("sv-SE") + " kr";
+    }
+
+    function berakna() {
+      const pris = Number(document.getElementById("pris").value);
+      const ar = Number(document.getElementById("ar").value);
+      const vardemin = Number(document.getElementById("vardemin").value) / 100;
+      const mil = Number(document.getElementById("mil").value);
+      const forbrukning = Number(document.getElementById("forbrukning").value);
+      const bransle = Number(document.getElementById("bransle").value);
+      const forsakring = Number(document.getElementById("forsakring").value);
+      const skatt = Number(document.getElementById("skatt").value);
+      const service = Number(document.getElementById("service").value);
+      const lan = Number(document.getElementById("lan").value);
+      const lanranta = Number(document.getElementById("lanranta").value) / 100;
+
+      const restvarde = pris * Math.pow(1 - vardemin, ar);
+      const vardeminPerAr = (pris - restvarde) / ar;
+      const branslePerAr = mil * forbrukning * bransle;
+      const rantaPerAr = lan * lanranta;
+
+      const totalPerAr = vardeminPerAr + branslePerAr + forsakring + skatt + service + rantaPerAr;
+      const perManad = totalPerAr / 12;
+      const perMil = totalPerAr / mil;
+
+      document.getElementById("resultat").innerHTML =
+        "Värdeminskning: " + kr(vardeminPerAr) + " per år<br>" +
+        "Bränsle: " + kr(branslePerAr) + " per år<br>" +
+        "Försäkring, skatt och service: " + kr(forsakring + skatt + service) + " per år<br>" +
+        "Ränta på lån: " + kr(rantaPerAr) + " per år<br>" +
+        "<strong>Totalt: " + kr(totalPerAr) + " per år</strong><br>" +
+        "<strong>Det blir " + kr(perManad) + " per månad</strong><br>" +
+        "Kostnad per mil: " + kr(perMil) + "<br>" +
+        "Bilens värde efter " + ar + " år: ca " + kr(restvarde);
+    }
+  </script>
+</body>
+</html>
