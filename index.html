@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wilmers sparkalkylator</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
+    label { display: block; margin-top: 12px; }
+    input[type="number"] { width: 100%; padding: 8px; font-size: 16px; box-sizing: border-box; }
+    .rad { margin-top: 16px; }
+    button { margin-top: 16px; padding: 10px 16px; font-size: 16px; cursor: pointer; }
+    #resultat { margin-top: 20px; font-size: 18px; line-height: 1.6; }
+    .info { margin-top: 30px; font-size: 14px; color: #333; }
+  </style>
+</head>
+<body>
+  <h1>Wilmers sparkalkylator</h1>
+
+  <label>Startbelopp (kr)
+    <input id="start" type="number" value="10000">
+  </label>
+  <label>Sparande per månad (kr)
+    <input id="manad" type="number" value="1000">
+  </label>
+  <label>Förväntad avkastning per år (%)
+    <input id="ranta" type="number" value="7">
+  </label>
+  <label>Antal år
+    <input id="ar" type="number" value="10">
+  </label>
+
+  <div class="rad">
+    <label>
+      <input id="skatt" type="checkbox" checked>
+      Räkna med ISK-skatt
+    </label>
+  </div>
+  <label>Skattefritt belopp (kr)
+    <input id="fri" type="number" value="300000">
+  </label>
+  <label>Skatt på resten per år (%)
+    <input id="skattesats" type="number" step="0.001" value="1.065">
+  </label>
+
+  <button onclick="berakna()">Räkna ut</button>
+
+  <div id="resultat"></div>
+
+  <div class="info">
+    Kalkylatorn är förenklad och ska inte ses som ekonomisk rådgivning.
+    Avkastningen är ett antagande, inte en garanti. Skatten räknas en gång
+    per år på kontots värde vid årets slut, medan verklig ISK-skatt baseras
+    på ett genomsnittligt värde. Avgifter och inflation ingår inte.
+  </div>
+
+  <script>
+    function kr(tal) {
+      return Math.round(tal).toLocaleString("sv-SE") + " kr";
+    }
+
+    function berakna() {
+      const start = Number(document.getElementById("start").value);
+      const manad = Number(document.getElementById("manad").value);
+      const ranta = Number(document.getElementById("ranta").value);
+      const ar = Number(document.getElementById("ar").value);
+      const medSkatt = document.getElementById("skatt").checked;
+      const fri = Number(document.getElementById("fri").value);
+      const skattesats = Number(document.getElementById("skattesats").value) / 100;
+
+      const manadsranta = ranta / 100 / 12;
+      let saldo = start;
+      let totalSkatt = 0;
+
+      for (let a = 0; a < ar; a++) {
+        for (let m = 0; m < 12; m++) {
+          saldo = saldo * (1 + manadsranta) + manad;
+        }
+        if (medSkatt) {
+          const skatt = Math.max(0, saldo - fri) * skattesats;
+          saldo = saldo - skatt;
+          totalSkatt = totalSkatt + skatt;
+        }
+      }
+
+      const insatt = start + manad * ar * 12;
+      const vinst = saldo - insatt;
+
+      document.getElementById("resultat").innerHTML =
+        "Du har sparat in: " + kr(insatt) + "<br>" +
+        "Avkastning efter skatt: " + kr(vinst) + "<br>" +
+        "Betald ISK-skatt: " + kr(totalSkatt) + "<br>" +
+        "<strong>Totalt efter " + ar + " år: " + kr(saldo) + "</strong>";
+    }
+  </script>
+</body>
+</html>
