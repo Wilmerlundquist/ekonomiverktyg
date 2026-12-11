@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Budget – Wilmers ekonomiverktyg</title>
+  <meta name="description" content="Gör en budget och jämför den med hur månaden faktiskt blev.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topp">
+    <div class="sida">
+      <a class="logga" href="index.html">Wilmers ekonomiverktyg</a>
+      <nav aria-label="Verktyg">
+        <a href="spara.html">Spara</a>
+        <a href="mal.html">Sparmål</a>
+        <a href="bil.html">Bil</a>
+        <a href="lan.html">Lån</a>
+        <a href="budget.html" class="aktiv" aria-current="page">Budget</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="sida">
+    <div class="rubrik">
+      <h1>Budget</h1>
+      <p class="ingress">Fyll i din budget i vänster kolumn. När månaden är slut fyller du i vad det faktiskt blev i höger kolumn och ser var du hamnade över eller under.</p>
+    </div>
+
+    <div class="layout">
+      <form onsubmit="return false">
+        <div class="grupp">
+          <h2>Inkomst per månad</h2>
+          <div class="kolrubrik"><span>Budget</span><span>Faktiskt</span></div>
+          <div class="falt">
+            <label for="b-inkomst">Inkomst efter skatt</label>
+            <div class="par">
+              <div class="inmat"><input id="b-inkomst" type="number" value="20000" aria-label="Inkomst, budget"><span class="enhet">kr</span></div>
+              <div class="inmat"><input id="u-inkomst" type="number" placeholder="samma som budget" aria-label="Inkomst, faktiskt"><span class="enhet">kr</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grupp">
+          <h2>Utgifter per månad</h2>
+          <p class="hjalp">Lämnar du en ruta i Faktiskt tom räknas budgeterat belopp.</p>
+          <div class="falt">
+            <label for="b-boende">Boende</label>
+            <div class="par">
+              <div class="inmat"><input id="b-boende" type="number" value="7000" aria-label="Boende, budget"><span class="enhet">kr</span></div>
+              <div class="inmat"><input id="u-boende" type="number" placeholder="samma som budget" aria-label="Boende, faktiskt"><span class="enhet">kr</span></div>
+            </div>
+          </div>
+          <div class="falt">
+            <label for="b-mat">Mat</label>
+            <div class="par">
+              <div class="inmat"><input id="b-mat" type="number" value="3000" aria-label="Mat, budget"><span class="enhet">kr</span></div>
+              <div class="inmat"><input id="u-mat" type="number" placeholder="samma som budget" aria-label="Mat, faktiskt"><span class="enhet">kr</span></div>
+            </div>
+          </div>
+          <div class="falt">
+            <label for="b-transport">Transport</label>
+            <div class="par">
+              <div class="inmat"><input id="b-transport" type="number" value="1500" aria-label="Transport, budget"><span class="enhet">kr</span></div>
+              <div class="inmat"><input id="u-transport" type="number" placeholder="samma som budget" aria-label="Transport, faktiskt"><span class="enhet">kr</span></div>
+            </div>
+          </div>
+          <div class="falt">
+            <label for="b-abonnemang">Abonnemang och försäkringar</label>
+            <div class="par">
+              <div class="inmat"><input id="b-abonnemang" type="number" value="800" aria-label="Abonnemang och försäkringar, budget"><span class="enhet">kr</span></div>
+              <div class="inmat"><input id="u-abonnemang" type="number" placeholder="samma som budget" aria-label="Abonnemang och försäkringar, faktiskt"><span class="enhet">kr</span></div>
+            </div>
+          </div>
+          <div class="falt">
+            <label for="b-noje">Nöje och fritid</label>
+            <div class="par">
+              <div class="inmat"><input id="b-noje" type="number" value="1500" aria-label="Nöje och fritid, budget"><span class="enhet">kr</span></div>
+              <div class="inmat"><input id="u-noje" type="number" placeholder="samma som budget" aria-label="Nöje och fritid, faktiskt"><span class="enhet">kr</span></div>
+            </div>
+          </div>
+          <div class="falt">
+            <label for="b-sparande">Sparande</label>
+            <div class="par">
+              <div class="inmat"><input id="b-sparande" type="number" value="3000" aria-label="Sparande, budget"><span class="enhet">kr</span></div>
+              <div class="inmat"><input id="u-sparande" type="number" placeholder="samma som budget" aria-label="Sparande, faktiskt"><span class="enhet">kr</span></div>
+            </div>
+          </div>
+          <div class="falt">
+            <label for="b-ovrigt">Övrigt</label>
+            <div class="par">
+              <div class="inmat"><input id="b-ovrigt" type="number" value="1000" aria-label="Övrigt, budget"><span class="enhet">kr</span></div>
+              <div class="inmat"><input id="u-ovrigt" type="number" placeholder="samma som budget" aria-label="Övrigt, faktiskt"><span class="enhet">kr</span></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="knapp mork" onclick="aterstall()">Återställ till exempelsiffror</button>
+        <p class="hjalp" style="margin-top:14px">Dina siffror sparas bara i den här webbläsaren på din egen enhet, inte på någon server. Du hittar dem igen nästa gång du öppnar sidan.</p>
+      </form>
+
+      <div class="panel fast" id="resultat"></div>
+    </div>
+
+
+    <section class="historik">
+      <h2>Tidigare månader</h2>
+      <p class="hjalp">Spara varje månads resultat så ser du hur det utvecklas. Sparar du en månad som redan finns ersätts den.</p>
+      <div class="hist-val">
+        <div>
+          <label for="hist-man">Månad</label>
+          <select id="hist-man">
+            <option value="1">januari</option><option value="2">februari</option><option value="3">mars</option>
+            <option value="4">april</option><option value="5">maj</option><option value="6">juni</option>
+            <option value="7">juli</option><option value="8">augusti</option><option value="9">september</option>
+            <option value="10">oktober</option><option value="11">november</option><option value="12">december</option>
+          </select>
+        </div>
+        <div>
+          <label for="hist-ar">År</label>
+          <input id="hist-ar" class="enkel" type="number" value="2026">
+        </div>
+        <button type="button" class="knapp mork" style="margin-top:0" onclick="sparaManad()">Spara månadens resultat</button>
+      </div>
+      <div id="historik"></div>
+    </section>
+
+    <p class="fot">
+      Sparande räknas här som en utgiftspost, så det som blir över är pengar som inte är planerade till något alls.
+      Beräkningen är ett förenklat exempel och ska inte ses som ekonomisk rådgivning.
+    </p>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const kr = (tal) => Math.round(tal).toLocaleString("sv-SE") + " kr";
+
+    const poster = [
+      ["boende", "Boende"],
+      ["mat", "Mat"],
+      ["transport", "Transport"],
+      ["abonnemang", "Abonnemang och försäkringar"],
+      ["noje", "Nöje och fritid"],
+      ["sparande", "Sparande"],
+      ["ovrigt", "Övrigt"]
+    ];
+
+    // Värdet i en ruta, eller reserv om rutan är tom.
+    function varde(id, reserv) {
+      const v = $(id).value;
+      return v === "" ? reserv : Number(v);
+    }
+
+    // En rad i resultatet. Jämför faktiskt med budget om det finns ett faktiskt värde.
+    function jamforRad(namn, budget, faktiskt, ärInkomst) {
+      const skillnad = faktiskt - budget;
+      let text = "";
+      if (Math.round(skillnad) !== 0) {
+        const merAnBudget = skillnad > 0;
+        const bra = ärInkomst ? merAnBudget : !merAnBudget;
+        text = '<span class="diff ' + (bra ? "bra" : "dalig") + '">' + kr(Math.abs(skillnad)) +
+               (merAnBudget ? " över budget" : " under budget") + '</span>';
+      }
+      return '<div class="rad"><span>' + namn + '</span><span class="hog"><strong>' + kr(faktiskt) + '</strong>' + text + '</span></div>';
+    }
+
+    let senastKvar = 0;
+    let senastTyp = "budget";
+
+    function berakna() {
+      const harUtfall = Array.from(document.querySelectorAll('input[id^="u-"]')).some(function (i) { return i.value !== ""; });
+
+      const inkB = Number($("b-inkomst").value);
+      const inkU = harUtfall ? varde("u-inkomst", inkB) : inkB;
+      let sumB = 0;
+      let sumU = 0;
+      let rader = "";
+
+      if (harUtfall) { rader += jamforRad("Inkomst", inkB, inkU, true); }
+
+      for (const [id, namn] of poster) {
+        const b = Number($("b-" + id).value);
+        const u = harUtfall ? varde("u-" + id, b) : b;
+        sumB += b;
+        sumU += u;
+        if (harUtfall) {
+          rader += jamforRad(namn, b, u, false);
+        } else {
+          const procent = inkB > 0 ? b / inkB * 100 : 0;
+          rader +=
+            '<div class="rad"><span>' + namn + '</span><strong>' + kr(b) + ' (' + Math.round(procent) + ' %)</strong></div>' +
+            '<div class="spar"><div style="width:' + Math.min(procent, 100) + '%"></div></div>';
+        }
+      }
+
+      const kvarB = inkB - sumB;
+      const kvarU = inkU - sumU;
+      const kvar = harUtfall ? kvarU : kvarB;
+      const backar = kvar < 0;
+
+      let toppen = "";
+      if (harUtfall) {
+        const diff = kvarU - kvarB;
+        const diffText = Math.round(diff) === 0 ? "precis som budgeterat" :
+          kr(Math.abs(diff)) + (diff > 0 ? " bättre än budget" : " sämre än budget");
+        toppen =
+          '<p class="liten">' + (backar ? "Månaden blev ett minus på" : "Månaden gav dig över") + '</p>' +
+          '<p class="stortal' + (backar ? " varning" : "") + '" id="tal"></p>' +
+          '<p class="liten">Budgeterat var ' + kr(kvarB) + ', så du hamnade ' + diffText + '.</p>';
+      } else {
+        toppen =
+          '<p class="liten">' + (backar ? "Du går back" : "Över varje månad") + '</p>' +
+          '<p class="stortal' + (backar ? " varning" : "") + '" id="tal"></p>' +
+          '<p class="liten">' + (backar ? "varje månad. " : "") + 'Det blir ' + kr(Math.abs(kvar) * 12) + ' per år.</p>';
+      }
+
+      $("resultat").innerHTML =
+        toppen +
+        '<div style="height:22px"></div>' +
+        rader +
+        '<div class="rad"><span>Totala utgifter</span><strong>' + kr(sumU) + '</strong></div>';
+
+      senastKvar = kvar;
+      senastTyp = harUtfall ? "faktiskt" : "budget";
+
+      visaTal($("tal"), Math.abs(kvar), (harUtfall ? "utfall" : "budget") + (backar ? "-minus" : "-plus"));
+    }
+
+    // ----- Spara och hämta siffror i webbläsaren -----
+    const NYCKEL = "ekonomiverktyg-budget";
+
+    function sparaSiffror() {
+      try {
+        const data = {};
+        document.querySelectorAll("form input").forEach(function (i) { data[i.id] = i.value; });
+        localStorage.setItem(NYCKEL, JSON.stringify(data));
+      } catch (e) { /* webbläsaren tillåter inte sparande, inget händer */ }
+    }
+
+    function hamtaSiffror() {
+      try {
+        const data = JSON.parse(localStorage.getItem(NYCKEL) || "null");
+        if (data) {
+          for (const id in data) {
+            const el = $(id);
+            if (el) { el.value = data[id]; }
+          }
+        }
+      } catch (e) { /* inget sparat än */ }
+    }
+
+    function aterstall() {
+      document.querySelectorAll("form input").forEach(function (i) { i.value = i.defaultValue; });
+      try { localStorage.removeItem(NYCKEL); } catch (e) {}
+      berakna();
+    }
+
+
+    // ----- Historik över tidigare månader -----
+    const HKEY = "ekonomiverktyg-historik";
+    const manadsnamn = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+
+    function lasHistorik() {
+      try { return JSON.parse(localStorage.getItem(HKEY) || "[]"); } catch (e) { return []; }
+    }
+    function skrivHistorik(lista) {
+      try { localStorage.setItem(HKEY, JSON.stringify(lista)); } catch (e) { /* inget sparande */ }
+    }
+
+    function sparaManad() {
+      const ar = Number($("hist-ar").value);
+      const man = Number($("hist-man").value);
+      if (!(ar > 1900)) { return; }
+      const nyckel = ar + "-" + String(man).padStart(2, "0");
+      const lista = lasHistorik().filter(function (x) { return x.m !== nyckel; });
+      lista.push({ m: nyckel, kvar: senastKvar, typ: senastTyp });
+      lista.sort(function (a, b) { return a.m < b.m ? -1 : 1; });
+      skrivHistorik(lista);
+      visaHistorik();
+    }
+
+    function taBort(nyckel) {
+      skrivHistorik(lasHistorik().filter(function (x) { return x.m !== nyckel; }));
+      visaHistorik();
+    }
+
+    function visaHistorik() {
+      const lista = lasHistorik().slice(-12);
+      if (lista.length === 0) {
+        $("historik").innerHTML = '<p class="hjalp">Inga sparade månader än.</p>';
+        return;
+      }
+      let hogst = 1;
+      let summa = 0;
+      for (const x of lista) { hogst = Math.max(hogst, Math.abs(x.kvar)); summa += x.kvar; }
+
+      let rader = "";
+      for (const x of lista) {
+        const delar = x.m.split("-");
+        const namn = manadsnamn[Number(delar[1]) - 1] + " " + delar[0];
+        const bredd = Math.abs(x.kvar) / hogst * 100;
+        rader +=
+          '<div class="hist-rad">' +
+            '<span class="hist-man">' + namn + (x.typ === "budget" ? '<small>budget</small>' : '') + '</span>' +
+            '<div class="hist-spar"><div class="hist-fyll' + (x.kvar < 0 ? " minus" : "") + '" style="width:' + bredd + '%"></div></div>' +
+            '<strong>' + kr(x.kvar) + '</strong>' +
+            '<button type="button" class="ta-bort" aria-label="Ta bort ' + namn + '" onclick="taBort(\'' + x.m + '\')">×</button>' +
+          '</div>';
+      }
+      $("historik").innerHTML = rader +
+        '<p class="hjalp" style="margin-top:14px">Snitt per månad: <strong>' + kr(summa / lista.length) + '</strong> över ' + lista.length + ' sparade månader.</p>';
+    }
+
+    document.addEventListener("input", function () { sparaSiffror(); berakna(); });
+    const nu = new Date();
+    $("hist-man").value = String(nu.getMonth() + 1);
+    $("hist-ar").value = nu.getFullYear();
+    hamtaSiffror();
+    berakna();
+    visaHistorik();
+  </script>
+</body>
+</html>

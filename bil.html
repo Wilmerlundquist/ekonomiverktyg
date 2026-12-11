@@ -3,102 +3,233 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bilkostnadskalkylator</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
-    label { display: block; margin-top: 12px; }
-    input { width: 100%; padding: 8px; font-size: 16px; box-sizing: border-box; }
-    button { margin-top: 16px; padding: 10px 16px; font-size: 16px; cursor: pointer; }
-    #resultat { margin-top: 20px; font-size: 18px; line-height: 1.6; }
-    .info { margin-top: 30px; font-size: 14px; color: #555; }
-  </style>
+  <title>Bilkostnad – Wilmers ekonomiverktyg</title>
+  <meta name="description" content="Räkna ut vad en bil kostar per månad, och jämför två bilar.">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <p><a href="index.html">← Till sparkalkylatorn</a></p>
-  <h1>Bilkostnadskalkylator</h1>
+  <header class="topp">
+    <div class="sida">
+      <a class="logga" href="index.html">Wilmers ekonomiverktyg</a>
+      <nav aria-label="Verktyg">
+        <a href="spara.html">Spara</a>
+        <a href="mal.html">Sparmål</a>
+        <a href="bil.html" class="aktiv" aria-current="page">Bil</a>
+        <a href="lan.html">Lån</a>
+        <a href="budget.html">Budget</a>
+      </nav>
+    </div>
+  </header>
 
-  <label>Inköpspris (kr)
-    <input id="pris" type="number" value="100000">
-  </label>
-  <label>Hur många år tänker du äga bilen?
-    <input id="ar" type="number" value="5">
-  </label>
-  <label>Värdeminskning per år (%)
-    <input id="vardemin" type="number" value="10">
-  </label>
-  <label>Körsträcka per år (mil)
-    <input id="mil" type="number" value="1500">
-  </label>
-  <label>Bränsleförbrukning (liter per mil)
-    <input id="forbrukning" type="number" step="0.1" value="0.7">
-  </label>
-  <label>Bränslepris (kr per liter)
-    <input id="bransle" type="number" step="0.1" value="17">
-  </label>
-  <label>Försäkring per år (kr)
-    <input id="forsakring" type="number" value="8000">
-  </label>
-  <label>Fordonsskatt per år (kr)
-    <input id="skatt" type="number" value="1500">
-  </label>
-  <label>Service och reparationer per år (kr)
-    <input id="service" type="number" value="5000">
-  </label>
-  <label>Lånebelopp (kr, 0 om inget lån)
-    <input id="lan" type="number" value="0">
-  </label>
-  <label>Låneränta per år (%)
-    <input id="lanranta" type="number" step="0.1" value="6">
-  </label>
+  <main class="sida">
+    <div class="rubrik">
+      <h1>Bilkostnad</h1>
+      <p class="ingress">Fyll i Bil A. Vill du jämföra fyller du i ett pris för Bil B, och tomma rutor där räknas som samma som Bil A.</p>
+    </div>
 
-  <button onclick="berakna()">Räkna ut</button>
+    <div class="layout">
+      <form onsubmit="return false">
+        <div class="grupp">
+          <h2>Gemensamt för båda</h2>
+          <div class="par">
+            <div class="falt">
+              <label for="ar">Hur länge äger du bilen?</label>
+              <div class="inmat"><input id="ar" type="number" value="5"><span class="enhet">år</span></div>
+            </div>
+            <div class="falt">
+              <label for="mil">Körsträcka per år</label>
+              <div class="inmat"><input id="mil" type="number" value="1500"><span class="enhet">mil</span></div>
+            </div>
+          </div>
+          <div class="falt">
+            <label for="lanranta">Låneränta per år</label>
+            <div class="inmat"><input id="lanranta" type="number" step="0.1" value="6"><span class="enhet">%</span></div>
+          </div>
+        </div>
 
-  <div id="resultat"></div>
+        <div class="grupp">
+          <h2>Bilarna</h2>
+          <div class="kolrubrik"><span>Bil A</span><span>Bil B</span></div>
+          <p class="hjalp">För en elbil skriver du kWh per mil och pris per kWh.</p>
+          <div class="falt">
+            <label for="a-pris">Inköpspris</label>
+            <div class="par">
+              <div class="inmat"><input id="a-pris" type="number" value="100000" aria-label="Inköpspris, bil A"><span class="enhet">kr</span></div>
+              <div class="inmat"><input id="b-pris" type="number" placeholder="valfritt" aria-label="Inköpspris, bil B"><span class="enhet">kr</span></div>
+            </div>
+          </div>
+          <div class="falt">
+            <label for="a-vardemin">Värdeminskning per år</label>
+            <div class="par">
+              <div class="inmat"><input id="a-vardemin" type="number" step="0.5" value="10" aria-label="Värdeminskning per år, bil A"><span class="enhet">%</span></div>
+              <div class="inmat"><input id="b-vardemin" type="number" step="0.5" placeholder="samma som A" aria-label="Värdeminskning per år, bil B"><span class="enhet">%</span></div>
+            </div>
+          </div>
+          <div class="falt">
+            <label for="a-forbrukning">Förbrukning (liter eller kWh per mil)</label>
+            <div class="par">
+              <div class="inmat"><input id="a-forbrukning" type="number" step="0.1" value="0.7" aria-label="Förbrukning (liter eller kWh per mil), bil A"><span class="enhet">per mil</span></div>
+              <div class="inmat"><input id="b-forbrukning" type="number" step="0.1" placeholder="samma som A" aria-label="Förbrukning (liter eller kWh per mil), bil B"><span class="enhet">per mil</span></div>
+            </div>
+          </div>
+          <div class="falt">
+            <label for="a-enhetspris">Pris per liter eller kWh</label>
+            <div class="par">
+              <div class="inmat"><input id="a-enhetspris" type="number" step="0.1" value="17" aria-label="Pris per liter eller kWh, bil A"><span class="enhet">kr</span></div>
+              <div class="inmat"><input id="b-enhetspris" type="number" step="0.1" placeholder="samma som A" aria-label="Pris per liter eller kWh, bil B"><span class="enhet">kr</span></div>
+            </div>
+          </div>
+          <div class="falt">
+            <label for="a-forsakring">Försäkring per år</label>
+            <div class="par">
+              <div class="inmat"><input id="a-forsakring" type="number" value="8000" aria-label="Försäkring per år, bil A"><span class="enhet">kr</span></div>
+              <div class="inmat"><input id="b-forsakring" type="number" placeholder="samma som A" aria-label="Försäkring per år, bil B"><span class="enhet">kr</span></div>
+            </div>
+          </div>
+          <div class="falt">
+            <label for="a-skatt">Fordonsskatt per år</label>
+            <div class="par">
+              <div class="inmat"><input id="a-skatt" type="number" value="1500" aria-label="Fordonsskatt per år, bil A"><span class="enhet">kr</span></div>
+              <div class="inmat"><input id="b-skatt" type="number" placeholder="samma som A" aria-label="Fordonsskatt per år, bil B"><span class="enhet">kr</span></div>
+            </div>
+          </div>
+          <div class="falt">
+            <label for="a-service">Service och reparationer per år</label>
+            <div class="par">
+              <div class="inmat"><input id="a-service" type="number" value="5000" aria-label="Service och reparationer per år, bil A"><span class="enhet">kr</span></div>
+              <div class="inmat"><input id="b-service" type="number" placeholder="samma som A" aria-label="Service och reparationer per år, bil B"><span class="enhet">kr</span></div>
+            </div>
+          </div>
+          <div class="falt">
+            <label for="a-ovrigt">Däck, parkering och annat per år</label>
+            <div class="par">
+              <div class="inmat"><input id="a-ovrigt" type="number" value="2000" aria-label="Däck, parkering och annat per år, bil A"><span class="enhet">kr</span></div>
+              <div class="inmat"><input id="b-ovrigt" type="number" placeholder="samma som A" aria-label="Däck, parkering och annat per år, bil B"><span class="enhet">kr</span></div>
+            </div>
+          </div>
+          <div class="falt">
+            <label for="a-lan">Lånebelopp</label>
+            <div class="par">
+              <div class="inmat"><input id="a-lan" type="number" value="0" aria-label="Lånebelopp, bil A"><span class="enhet">kr</span></div>
+              <div class="inmat"><input id="b-lan" type="number" placeholder="samma som A" aria-label="Lånebelopp, bil B"><span class="enhet">kr</span></div>
+            </div>
+          </div>
+        </div>
+      </form>
 
-  <div class="info">
-    Alla värden är exempel som du ska ändra till din egen bil. Kalkylatorn är
-    förenklad: räntan räknas på hela lånebeloppet varje år, och kostnader som
-    däck, parkering och tvätt ingår inte. Bilens verkliga värde när du säljer
-    den kan skilja sig mycket från uträkningen.
-  </div>
+      <div class="panel fast" id="resultat"></div>
+    </div>
 
+    <p class="fot">
+      Beräkningen är förenklad: lånet antas amorteras jämnt under ägandetiden, och bilens verkliga värde när du säljer den kan skilja sig mycket från uträkningen.
+      Alla värden är exempel som du ska ändra till dina egna.
+    </p>
+  </main>
+
+  <script src="script.js"></script>
   <script>
-    function kr(tal) {
-      return Math.round(tal).toLocaleString("sv-SE") + " kr";
+    const $ = (id) => document.getElementById(id);
+    const kr = (tal) => Math.round(tal).toLocaleString("sv-SE") + " kr";
+
+    // Läser ett värde för en bil. Är rutan för Bil B tom används värdet från Bil A.
+    function varde(bil, falt) {
+      if (bil === "b") {
+        const v = $("b-" + falt).value;
+        if (v !== "") { return Number(v); }
+      }
+      return Number($("a-" + falt).value);
+    }
+
+    // Räknar ut alla kostnader per år för en bil.
+    function rakna(bil, ar, mil, lanranta) {
+      const pris = varde(bil, "pris");
+      const restvarde = pris * Math.pow(1 - varde(bil, "vardemin") / 100, ar);
+      const lan = varde(bil, "lan");
+      // Lånet amorteras jämnt, så den genomsnittliga skulden är lite över hälften av lånet.
+      const ranta = lan * lanranta * (ar + 1) / (2 * ar);
+
+      const poster = [
+        ["Värdeminskning", (pris - restvarde) / ar],
+        ["Bränsle eller el", mil * varde(bil, "forbrukning") * varde(bil, "enhetspris")],
+        ["Försäkring", varde(bil, "forsakring")],
+        ["Fordonsskatt", varde(bil, "skatt")],
+        ["Service och reparationer", varde(bil, "service")],
+        ["Däck, parkering och annat", varde(bil, "ovrigt")],
+        ["Ränta på lån", ranta]
+      ];
+      let total = 0;
+      for (const [namn, belopp] of poster) { total += belopp; }
+      return { poster: poster, total: total, restvarde: restvarde };
     }
 
     function berakna() {
-      const pris = Number(document.getElementById("pris").value);
-      const ar = Number(document.getElementById("ar").value);
-      const vardemin = Number(document.getElementById("vardemin").value) / 100;
-      const mil = Number(document.getElementById("mil").value);
-      const forbrukning = Number(document.getElementById("forbrukning").value);
-      const bransle = Number(document.getElementById("bransle").value);
-      const forsakring = Number(document.getElementById("forsakring").value);
-      const skatt = Number(document.getElementById("skatt").value);
-      const service = Number(document.getElementById("service").value);
-      const lan = Number(document.getElementById("lan").value);
-      const lanranta = Number(document.getElementById("lanranta").value) / 100;
+      const ar = Number($("ar").value);
+      const mil = Number($("mil").value);
+      const lanranta = Number($("lanranta").value) / 100;
 
-      const restvarde = pris * Math.pow(1 - vardemin, ar);
-      const vardeminPerAr = (pris - restvarde) / ar;
-      const branslePerAr = mil * forbrukning * bransle;
-      const rantaPerAr = lan * lanranta;
+      if (!(ar > 0) || !(mil > 0)) {
+        $("resultat").innerHTML = '<p class="liten">Fyll i antal år och körsträcka som är större än 0.</p>';
+        return;
+      }
 
-      const totalPerAr = vardeminPerAr + branslePerAr + forsakring + skatt + service + rantaPerAr;
-      const perManad = totalPerAr / 12;
-      const perMil = totalPerAr / mil;
+      const jamfor = $("b-pris").value !== "";
+      const A = rakna("a", ar, mil, lanranta);
 
-      document.getElementById("resultat").innerHTML =
-        "Värdeminskning: " + kr(vardeminPerAr) + " per år<br>" +
-        "Bränsle: " + kr(branslePerAr) + " per år<br>" +
-        "Försäkring, skatt och service: " + kr(forsakring + skatt + service) + " per år<br>" +
-        "Ränta på lån: " + kr(rantaPerAr) + " per år<br>" +
-        "<strong>Totalt: " + kr(totalPerAr) + " per år</strong><br>" +
-        "<strong>Det blir " + kr(perManad) + " per månad</strong><br>" +
-        "Kostnad per mil: " + kr(perMil) + "<br>" +
-        "Bilens värde efter " + ar + " år: ca " + kr(restvarde);
+      if (!jamfor) {
+        let rader = "";
+        for (const [namn, belopp] of A.poster) {
+          const procent = A.total > 0 ? belopp / A.total * 100 : 0;
+          rader +=
+            '<div class="rad"><span>' + namn + '</span><strong>' + kr(belopp) + ' per år</strong></div>' +
+            '<div class="spar"><div style="width:' + procent + '%"></div></div>';
+        }
+        $("resultat").innerHTML =
+          '<p class="liten">Bilen kostar dig ungefär</p>' +
+          '<p class="stortal" id="tal"></p>' +
+          '<p class="liten">per månad, eller ' + kr(A.total) + ' per år och ' + kr(A.total / mil) + ' per mil.</p>' +
+          '<div style="height:22px"></div>' +
+          rader +
+          '<div class="rad"><span>Bilens värde efter ' + ar + ' år</span><strong>ca ' + kr(A.restvarde) + '</strong></div>';
+        visaTal($("tal"), A.total / 12, "bilA");
+        return;
+      }
+
+      const B = rakna("b", ar, mil, lanranta);
+      const diff = (A.total - B.total) / 12;
+      let sammanfattning;
+      if (Math.abs(diff) < 1) {
+        sammanfattning = "Bilarna kostar ungefär lika mycket.";
+      } else {
+        const billigast = diff > 0 ? "Bil B" : "Bil A";
+        sammanfattning = billigast + " är " + kr(Math.abs(diff)) + " billigare per månad, alltså " +
+                         kr(Math.abs(diff) * 12 * ar) + " på " + ar + " år.";
+      }
+
+      let rader =
+        '<div class="rad tva rubrikrad"><span></span><strong>Bil A</strong><strong>Bil B</strong></div>';
+      for (let i = 0; i < A.poster.length; i++) {
+        rader += '<div class="rad tva"><span>' + A.poster[i][0] + '</span><strong>' + kr(A.poster[i][1]) +
+                 '</strong><strong>' + kr(B.poster[i][1]) + '</strong></div>';
+      }
+      rader +=
+        '<div class="rad tva"><span>Totalt per år</span><strong>' + kr(A.total) + '</strong><strong>' + kr(B.total) + '</strong></div>' +
+        '<div class="rad tva"><span>Per mil</span><strong>' + kr(A.total / mil) + '</strong><strong>' + kr(B.total / mil) + '</strong></div>' +
+        '<div class="rad tva"><span>Värde efter ' + ar + ' år</span><strong>' + kr(A.restvarde) + '</strong><strong>' + kr(B.restvarde) + '</strong></div>';
+
+      $("resultat").innerHTML =
+        '<p class="liten">Bil A kostar per månad</p>' +
+        '<p class="stortal" id="tal"></p>' +
+        '<p class="liten">Bil B kostar per månad</p>' +
+        '<p class="stortal mindre" id="talB"></p>' +
+        '<p class="liten">' + sammanfattning + '</p>' +
+        '<div style="height:18px"></div>' +
+        rader;
+      visaTal($("tal"), A.total / 12, "bilA");
+      visaTal($("talB"), B.total / 12, "bilB");
     }
+
+    document.addEventListener("input", berakna);
+    berakna();
   </script>
 </body>
 </html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sparmål – Wilmers ekonomiverktyg</title>
+  <meta name="description" content="Räkna ut hur mycket du behöver spara per månad, eller hur lång tid det tar, för att nå ett sparmål.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topp">
+    <div class="sida">
+      <a class="logga" href="index.html">Wilmers ekonomiverktyg</a>
+      <nav aria-label="Verktyg">
+        <a href="spara.html">Spara</a>
+        <a href="mal.html" class="aktiv" aria-current="page">Sparmål</a>
+        <a href="bil.html">Bil</a>
+        <a href="lan.html">Lån</a>
+        <a href="budget.html">Budget</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="sida">
+    <div class="rubrik">
+      <h1>Sparmål</h1>
+      <p class="ingress">Skriv in vad du vill nå. Du får veta vad som krävs, och när du har sparat tillräckligt får du en liten överraskning.</p>
+    </div>
+
+    <div class="layout">
+      <form onsubmit="return false">
+        <div class="grupp">
+          <h2>Ditt mål</h2>
+          <div class="falt">
+            <label for="mal">Jag vill nå</label>
+            <div class="inmat"><input id="mal" type="number" value="100000"><span class="enhet">kr</span></div>
+          </div>
+          <div class="falt">
+            <label for="har">Det jag har sparat hittills</label>
+            <div class="inmat"><input id="har" type="number" value="10000"><span class="enhet">kr</span></div>
+          </div>
+          <div class="falt">
+            <label for="ranta">Avkastning per år (efter avgifter)</label>
+            <div class="inmat"><input id="ranta" type="number" step="0.1" value="5"><span class="enhet">%</span></div>
+          </div>
+        </div>
+
+        <div class="grupp">
+          <h2>Vad vill du veta?</h2>
+          <div class="val">
+            <label><input type="radio" name="lage" value="manad" checked> Hur mycket jag ska spara per månad</label>
+            <label><input type="radio" name="lage" value="tid"> Hur lång tid det tar</label>
+          </div>
+          <div class="falt" id="falt-ar">
+            <label for="ar">Jag vill nå målet om</label>
+            <div class="inmat"><input id="ar" type="number" value="5"><span class="enhet">år</span></div>
+          </div>
+          <div class="falt" id="falt-manad" hidden>
+            <label for="manad">Jag sparar per månad</label>
+            <div class="inmat"><input id="manad" type="number" value="1500"><span class="enhet">kr</span></div>
+          </div>
+        </div>
+      </form>
+
+      <div class="panel fast" id="resultat"></div>
+    </div>
+
+    <p class="fot">
+      Beräkningen är förenklad: avkastningen antas vara densamma varje år, och skatt och inflation ingår inte. Den ska inte ses som ekonomisk rådgivning.
+    </p>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const kr = (tal) => Math.round(tal).toLocaleString("sv-SE") + " kr";
+
+    let tidigareFramme = null;
+
+    function tidText(manader) {
+      const ar = Math.floor(manader / 12);
+      const man = manader % 12;
+      const delar = [];
+      if (ar > 0) { delar.push(ar + " år"); }
+      if (man > 0) { delar.push(man + (man === 1 ? " månad" : " månader")); }
+      return delar.join(" och ");
+    }
+
+    function berakna() {
+      const lage = document.querySelector('input[name="lage"]:checked').value;
+      $("falt-ar").hidden = lage !== "manad";
+      $("falt-manad").hidden = lage !== "tid";
+
+      const mal = Number($("mal").value);
+      const har = Number($("har").value);
+      const ranta = Number($("ranta").value);
+      const r = ranta / 100 / 12;
+
+      const framme = har >= mal && mal > 0;
+      const procent = mal > 0 ? Math.min(100, har / mal * 100) : 0;
+
+      const mater =
+        '<div class="mat" role="img" aria-label="Förlopp mot målet"><div style="width:' + procent + '%"></div></div>' +
+        '<p class="liten">Du har ' + kr(har) + ' av ' + kr(mal) + ' (' + Math.floor(procent) + ' %)</p>';
+
+      let innehall = "";
+
+      if (!(mal > 0)) {
+        innehall = '<p class="liten">Skriv in ett mål som är större än 0.</p>';
+      } else if (framme) {
+        innehall =
+          '<p class="liten">Grattis!</p>' +
+          '<p class="stortal text">Du har redan nått målet.</p>' +
+          mater;
+      } else if (lage === "manad") {
+        const ar = Number($("ar").value);
+        const n = Math.round(ar * 12);
+        if (!(n >= 1)) {
+          innehall = '<p class="liten">Fyll i hur många år du har på dig.</p>';
+        } else {
+          const harVaxer = har * Math.pow(1 + r, n);
+          const behov = mal - harVaxer;
+          let pmt = 0;
+          if (behov > 0) {
+            pmt = r === 0 ? behov / n : behov * r / (Math.pow(1 + r, n) - 1);
+          }
+          const insatt = har + pmt * n;
+          const avkastning = mal - insatt;
+          innehall =
+            '<p class="liten">Du behöver spara</p>' +
+            '<p class="stortal" id="tal"></p>' +
+            '<p class="liten">per månad i ' + ar + ' år för att nå ' + kr(mal) + '.</p>' +
+            '<div style="height:18px"></div>' +
+            mater +
+            '<div class="rad"><span>Du sparar totalt in</span><strong>' + kr(insatt) + '</strong></div>' +
+            '<div class="rad"><span>Resten kommer från avkastning</span><strong>' + kr(Math.max(0, avkastning)) + '</strong></div>';
+        }
+      } else {
+        const manad = Number($("manad").value);
+        let saldo = har;
+        let m = 0;
+        while (saldo < mal && m < 1200) {
+          saldo = saldo * (1 + r) + manad;
+          m++;
+        }
+        if (saldo < mal) {
+          innehall =
+            '<p class="liten">Med ' + kr(manad) + ' i månaden når du målet</p>' +
+            '<p class="stortal text">inte inom 100 år.</p>' +
+            mater;
+        } else {
+          const insatt = har + manad * m;
+          innehall =
+            '<p class="liten">Du når ' + kr(mal) + ' om</p>' +
+            '<p class="stortal text">' + tidText(m) + '</p>' +
+            '<div style="height:18px"></div>' +
+            mater +
+            '<div class="rad"><span>Du sparar totalt in</span><strong>' + kr(insatt) + '</strong></div>' +
+            '<div class="rad"><span>Resten kommer från avkastning</span><strong>' + kr(Math.max(0, saldo - insatt)) + '</strong></div>';
+        }
+      }
+
+      $("resultat").innerHTML = innehall;
+
+      if (lage === "manad" && $("tal")) {
+        const ar = Number($("ar").value);
+        const n = Math.round(ar * 12);
+        const behov = mal - har * Math.pow(1 + r, n);
+        const pmt = behov <= 0 ? 0 : (r === 0 ? behov / n : behov * r / (Math.pow(1 + r, n) - 1));
+        visaTal($("tal"), pmt, "mal");
+      }
+
+      // Konfetti när du går från "inte framme" till "framme", inte när sidan öppnas.
+      if (tidigareFramme === false && framme) { konfetti(); }
+      tidigareFramme = framme;
+    }
+
+    document.addEventListener("input", berakna);
+    berakna();
+  </script>
+</body>
+</html>

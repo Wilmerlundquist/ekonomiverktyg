@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sparkalkylator – Wilmers ekonomiverktyg</title>
+  <meta name="description" content="Räkna ut hur ditt sparande växer med ränta på ränta, avgifter, inflation och ISK-skatt.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topp">
+    <div class="sida">
+      <a class="logga" href="index.html">Wilmers ekonomiverktyg</a>
+      <nav aria-label="Verktyg">
+        <a href="spara.html" class="aktiv" aria-current="page">Spara</a>
+        <a href="mal.html">Sparmål</a>
+        <a href="bil.html">Bil</a>
+        <a href="lan.html">Lån</a>
+        <a href="budget.html">Budget</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="sida">
+    <div class="rubrik">
+      <h1>Sparkalkylator</h1>
+      <p class="ingress">Ändra siffrorna så uppdateras resultatet direkt.</p>
+    </div>
+
+    <div class="layout">
+      <form onsubmit="return false">
+        <div class="grupp">
+          <h2>Ditt sparande</h2>
+          <div class="falt">
+            <label for="start">Startbelopp</label>
+            <div class="inmat"><input id="start" type="number" value="10000"><span class="enhet">kr</span></div>
+          </div>
+          <div class="falt">
+            <label for="manad">Sparande per månad</label>
+            <div class="inmat"><input id="manad" type="number" value="1000"><span class="enhet">kr</span></div>
+          </div>
+          <div class="par">
+            <div class="falt">
+              <label for="ranta">Avkastning per år</label>
+              <div class="inmat"><input id="ranta" type="number" step="0.1" value="7"><span class="enhet">%</span></div>
+            </div>
+            <div class="falt">
+              <label for="ar">Antal år</label>
+              <div class="inmat"><input id="ar" type="number" value="10"><span class="enhet">år</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grupp">
+          <h2>Avgifter och inflation</h2>
+          <div class="par">
+            <div class="falt">
+              <label for="avgift">Årsavgift i fonden</label>
+              <div class="inmat"><input id="avgift" type="number" step="0.05" value="0.2"><span class="enhet">%</span></div>
+            </div>
+            <div class="falt">
+              <label for="inflation">Inflation per år</label>
+              <div class="inmat"><input id="inflation" type="number" step="0.1" value="2"><span class="enhet">%</span></div>
+            </div>
+          </div>
+          <details class="forklara">
+            <summary>Varför spelar avgift och inflation roll?</summary>
+            <p>En årsavgift dras från avkastningen varje år, så den påverkar också det som annars hade växt av sig själv. Över många år blir skillnaden stor även när avgiften låter liten.</p>
+            <p>Inflation gör att pengar blir mindre värda över tid. Därför visar kalkylatorn också vad summan motsvarar i dagens penningvärde, vilket är mer ärligt än den nominella siffran.</p>
+          </details>
+        </div>
+
+        <div class="grupp">
+          <h2>ISK-skatt</h2>
+          <label class="kryss"><input id="skatt" type="checkbox" checked> Räkna med ISK-skatt</label>
+          <div class="par">
+            <div class="falt">
+              <label for="fri">Skattefritt belopp</label>
+              <div class="inmat"><input id="fri" type="number" value="300000"><span class="enhet">kr</span></div>
+            </div>
+            <div class="falt">
+              <label for="skattesats">Skatt på resten</label>
+              <div class="inmat"><input id="skattesats" type="number" step="0.001" value="1.065"><span class="enhet">% per år</span></div>
+            </div>
+          </div>
+          <details class="forklara">
+            <summary>Vad är ISK och hur räknas skatten ut?</summary>
+            <p>ISK betyder investeringssparkonto. På ett ISK betalar du ingen skatt på vinster eller utdelningar, och du behöver inte redovisa varje affär. Istället betalar du en årlig skatt på kontots värde, oavsett om du tjänat pengar eller inte.</p>
+            <p>Så här räknas den ut:</p>
+            <ol>
+              <li>Kapitalunderlaget är kontots värde i början av varje kvartal plus alla insättningar under året, delat med fyra.</li>
+              <li>Från 2026 är de första 300 000 kr av kapitalunderlaget skattefria.</li>
+              <li>På resten räknas en schablonintäkt: statslåneräntan den 30 november året före (lägst 1,25 %) plus en procentenhet.</li>
+              <li>Du betalar 30 % skatt på schablonintäkten.</li>
+            </ol>
+            <div class="exempel">För 2026 blir skatten ungefär 1,065 % av det som ligger över 300 000 kr. Har du 500 000 kr på kontot betalar du alltså ungefär 2 130 kr.</div>
+            <p>Procentsatsen bestäms på nytt varje år. Kontrollera årets siffror hos Skatteverket och ändra rutan <em>Skatt på resten</em> om de skiljer sig. Kalkylatorn förenklar genom att räkna på kontots värde vid årets slut.</p>
+          </details>
+        </div>
+      </form>
+
+      <div class="panel fast" id="resultat"></div>
+    </div>
+
+    <p class="fot">
+      Beräkningen är förenklad och ska inte ses som ekonomisk rådgivning. Avkastningen är ett antagande, inte en garanti.
+      Avgiften dras från avkastningen. Skatten räknas en gång per år på kontots värde vid årets slut, medan verklig ISK-skatt baseras på ett genomsnittligt värde.
+    </p>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const kr = (tal) => Math.round(tal).toLocaleString("sv-SE") + " kr";
+
+    let senast = null;
+    let spelTimer = null;
+
+    // Räknar ut sparandet år för år med en given avkastning.
+    function simulera(avkastning, medSkatt, start, manad, ar, fri, skattesats) {
+      const manadsranta = avkastning / 100 / 12;
+      let saldo = start;
+      let totalSkatt = 0;
+      const arsdata = [];
+
+      for (let a = 0; a < ar; a++) {
+        for (let m = 0; m < 12; m++) {
+          saldo = saldo * (1 + manadsranta) + manad;
+        }
+        if (medSkatt) {
+          const skatt = Math.max(0, saldo - fri) * skattesats;
+          saldo = saldo - skatt;
+          totalSkatt = totalSkatt + skatt;
+        }
+        arsdata.push({ saldo: saldo, insatt: start + manad * 12 * (a + 1) });
+      }
+      return { saldo: saldo, totalSkatt: totalSkatt, arsdata: arsdata };
+    }
+
+    function berakna() {
+      clearInterval(spelTimer);
+      const start = Number($("start").value);
+      const manad = Number($("manad").value);
+      const ranta = Number($("ranta").value);
+      const ar = Math.floor(Number($("ar").value));
+      const avgift = Number($("avgift").value);
+      const inflation = Number($("inflation").value) / 100;
+      const medSkatt = $("skatt").checked;
+      const fri = Number($("fri").value);
+      const skattesats = Number($("skattesats").value) / 100;
+
+      if (!(ar >= 1 && ar <= 80)) {
+        $("resultat").innerHTML = '<p class="liten">Fyll i ett antal år mellan 1 och 80.</p>';
+        return;
+      }
+
+      const res = simulera(ranta - avgift, medSkatt, start, manad, ar, fri, skattesats);
+      const utanAvgift = simulera(ranta, medSkatt, start, manad, ar, fri, skattesats);
+
+      const saldo = res.saldo;
+      const insatt = start + manad * ar * 12;
+      const vinst = saldo - insatt;
+      const avgiftskostnad = Math.max(0, utanAvgift.saldo - saldo);
+      const idagsvarde = saldo / Math.pow(1 + inflation, ar);
+      const hogst = Math.max(...res.arsdata.map((d) => d.saldo), 1);
+
+      let kolumner = "";
+      for (const d of res.arsdata) {
+        const ins = Math.max(0, Math.min(d.insatt, d.saldo));
+        const avk = Math.max(0, d.saldo - d.insatt);
+        const hojd = Math.max(0, d.saldo) / hogst * 100;
+        kolumner += '<div class="kol" style="height:' + hojd + '%">' +
+          '<div class="avk" style="flex:' + avk + ' 1 0"></div>' +
+          '<div class="ins" style="flex:' + ins + ' 1 0"></div></div>';
+      }
+
+      $("resultat").innerHTML =
+        '<p class="liten" id="rubr">Efter ' + ar + ' år har du</p>' +
+        '<p class="stortal" id="tal"></p>' +
+        '<p class="liten">Det motsvarar ca ' + kr(idagsvarde) + ' i dagens penningvärde.</p>' +
+        '<div style="height:18px"></div>' +
+        '<div class="rad"><span>Du har satt in</span><strong>' + kr(insatt) + '</strong></div>' +
+        '<div class="rad"><span>Avkastning efter skatt och avgifter</span><strong>' + kr(vinst) + '</strong></div>' +
+        '<div class="rad"><span>Betald ISK-skatt</span><strong>' + kr(res.totalSkatt) + '</strong></div>' +
+        '<div class="rad"><span>Avgifternas kostnad</span><strong>' + kr(avgiftskostnad) + '</strong></div>' +
+        '<div class="diagram" role="img" aria-label="Diagram över kontots värde år för år">' + kolumner + '</div>' +
+        '<div class="forklaring">' +
+          '<span><i class="prick" style="background:var(--cool)"></i>Inbetalt</span>' +
+          '<span><i class="prick" style="background:var(--hot)"></i>Avkastning</span>' +
+        '</div>' +
+        '<button type="button" class="knapp" onclick="spela()">Spela upp år för år</button>';
+
+      senast = { arsdata: res.arsdata, saldo: saldo, ar: ar };
+      visaTal($("tal"), saldo, "spara");
+    }
+
+    // Visar sparandet växa ett år i taget: staplarna reser sig och siffran räknas upp.
+    function spela() {
+      if (!senast || !harRorelse) { return; }
+      clearInterval(spelTimer);
+      const diagram = document.querySelector(".diagram");
+      const kolumner = document.querySelectorAll(".diagram .kol");
+      diagram.classList.add("spelar");
+      kolumner.forEach(function (k) { k.classList.remove("synlig"); });
+
+      let i = 0;
+      const paus = Math.max(30, Math.min(400, 4000 / kolumner.length));
+      spelTimer = setInterval(function () {
+        if (i >= kolumner.length) {
+          clearInterval(spelTimer);
+          diagram.classList.remove("spelar");
+          $("rubr").textContent = "Efter " + senast.ar + " år har du";
+          visaTal($("tal"), senast.saldo, "spara", false);
+          return;
+        }
+        kolumner[i].classList.add("synlig");
+        $("rubr").textContent = "Efter " + (i + 1) + " år har du";
+        visaTal($("tal"), senast.arsdata[i].saldo, "spara", false);
+        i++;
+      }, paus);
+    }
+
+    document.addEventListener("input", berakna);
+    berakna();
+    spela();
+  </script>
+</body>
+</html>
